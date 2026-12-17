@@ -88,7 +88,7 @@ Three carriers (no reviewer role):
 | outline skeleton | owner | direction split is owner input |
 | report | owner | the owner is the reader; record reports are handed off final, deliverable reports are signed off at `Status: final` |
 | subagent-written code | main agent, or dispatched review | writer ≠ reviewer |
-| whole-spec branch (pre-PR) | dispatched review | full-branch scope |
+| whole-spec diff (before acceptance) | dispatched review | full-spec scope |
 | small prose | main agent self pass | cost consideration |
 
 - Dispatched review = generic subagent + review prompt (composition: see `structured-code-review`).
@@ -114,12 +114,13 @@ Test behavior (iron laws): tests are deterministic (isolation over serialization
 
 ## GitHub Flow (red lines)
 
-- 1 spec = 1 branch = 1 PR unless the entire spec is accepted as no-change; one [Sn] = one main commit (+ follow-up review commits).
-- Merge-only: never rebase, never force-push; never use `--no-verify`.
-- Merge in dependency order with merge commits; precondition = review verdict approve + evidence (see `merge-stack`). Branch/commit formats: see `references/workflow/github-flow.md`.
-- Post-merge rollback: the owner rules revert or fix-forward. A revert is an ordinary forward commit — never reset, never force-push — one merge per revert commit, executed direct-to-main; the lesson lives in the revert message and the redo's spec Claims (a knowledge DR only at the owner's word). A revert that hits conflicts stops and reports; the owner may switch to fix-forward.
-- Governance direct push (main agent, no branch/PR): spec + decision freeze commits, Progress updates, standalone DR status transitions, owner-ruled revert commits.
-- Event hooks: before push or marking ready → run `pre-push-checks`; creating/updating a PR → see `pr-description`; merging → see `merge-stack`.
+- `main` is the default line: work commits there and is pushed only when every outgoing commit stands on its own (green, independently acceptable); a branch is the exception (`references/workflow/github-flow.md`, Branches). One slice = one main commit (+ follow-up review commits), tagged `[<slug>#S<n>]`.
+- Merge-only: never rebase, never force-push; never use `--no-verify`. Shared history is immutable — the push is the boundary.
+- Merge in dependency order with merge commits; precondition = review verdict approve + evidence (see `merge-stack`). Where work lands, the push gate, and commit rules: `references/workflow/github-flow.md`; message standard: `git-commit`.
+- Commit language: Chinese with technical tokens in English; a repository's own AGENTS.md policy outranks it (`git-commit` applies it).
+- Post-merge rollback: the owner rules revert or fix-forward. A revert is an ordinary forward commit — never reset, never force-push — one merge per revert commit, landed on `main`; the lesson lives in the revert message and the redo's spec Claims (a knowledge DR only at the owner's word). A revert that hits conflicts stops and reports; the owner may switch to fix-forward.
+- Records (decisions, Progress, research, specs) are ordinary commits on the line being worked; a spec draft may be committed before freeze, marked unfrozen; records that must survive never ride on a discardable branch.
+- Event hooks: committing → `git-commit`; pushing → `git-push` (evidence via `pre-push-checks`); marking ready or claiming checks pass → `pre-push-checks`; creating/updating a PR → `pr-description`; merging → `merge-stack`.
 
 ## Skill catalog (one rule, one owner; cite, don't restate)
 
@@ -136,9 +137,11 @@ Load the skill when a task hits its trigger:
 | `trim-cot-leakage` | session-leakage detection and repair | reviewing/fixing prose |
 | `structured-code-review` | review methodology (two layers, evidence, dispatch-review prompt) | self pass; PR/diff/task-output review |
 | `simplification-audit` | architecture simplification (delete maintenance obligations) | user request; stage-exit routine (closing checklist 5) |
+| `git-commit` | commit message standard, commit procedure, and the WIP fold before a push (atomic split plan, `[<slug>#S<n>] type:` message, hook-green commit) | committing changes; before a push |
 | `pre-push-checks` | push gatekeeping (minimal check set + evidence) | before push / ready / claiming "checks pass" |
+| `git-push` | push procedure (WIP fold, stand-alone check on the outgoing range, evidence, remote state, identity gate, push, verify) | about to push / publish / sync to the remote |
 | `pr-description` | PR narrative (four sections + acceptance minimums) | creating a PR; description drift after review rounds |
-| `merge-stack` | merge ordering and fix propagation | merging PRs / stacked slices |
+| `merge-stack` | landing a branch: order, merge gate, fix propagation | landing a branch (PR or local merge) |
 | `test-reliability` | test reliability design (topology, atomic resources, isolation) | new/modified concurrency·resource tests; flaky diagnosis |
 | `optimize-performance` | performance measurement, optimization paths, iteration stopping, measurement cards | performance optimization/regression; benchmark or performance-gate design |
 

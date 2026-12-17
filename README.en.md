@@ -37,7 +37,7 @@ flowchart TB
     IN["Task input"] --> T["Topic (untyped container)"]
     T --> WI["Work item"]
     WI --> Q{"Triage: can Claims be written now?"}
-    Q -->|"yes"| B["Build: write-spec<br/>review → freeze → dispatch → accept → merge"]
+    Q -->|"yes"| B["Build: write-spec<br/>review → freeze → dispatch → accept → land"]
     Q -->|"needs experiments"| E["Explore: preregister → experiment → conclude"]
     E -.->|"conclusion → new work item"| WI
     B -.->|"implementation finding → new work item"| WI
@@ -93,7 +93,7 @@ flowchart LR
     Q -->|"no"| S["Stop and report<br/>Progress tree = recovery point"]
 ```
 
-## The skill set (14, in four layers)
+## The skill set (16, in four layers)
 
 ```mermaid
 flowchart TB
@@ -113,7 +113,9 @@ flowchart TB
         SA["simplification-audit"]
     end
     subgraph FL["Process execution"]
+        GC["git-commit"]
         PPC["pre-push-checks"]
+        GP["git-push"]
         PRD["pr-description"]
         MST["merge-stack"]
         TR["test-reliability"]
@@ -127,6 +129,9 @@ flowchart TB
     SA -->|"proposals"| MDR
     PPC -.->|"risky tests pass through"| TR
     PRD -->|"evidence pointers"| MST
+    GP -->|"commits first"| GC
+    GP -->|"outgoing evidence"| PPC
+    GC -->|"message prose"| PQ
 ```
 
 **Scene entries** — three kinds of writing:
@@ -157,9 +162,11 @@ flowchart TB
 
 | Skill | Owns | Trigger |
 |---|---|---|
+| `git-commit` | Commit gatekeeping: read the diff, propose an atomic split, write the `[<slug>#S<n>] type:` message, commit under the pre-commit hook, fold WIP before a push | Committing changes; before a push |
 | `pre-push-checks` | Push gatekeeping: minimal check set per change surface, evidence out the door | Before push / marking ready |
+| `git-push` | The push gate: fold WIP, check each outgoing commit on its own, outgoing evidence, remote state, identity gate, push, verify | About to push / publish / sync to the remote |
 | `pr-description` | PR narrative (four sections) + acceptance minimums (two lists) | Creating / updating a PR |
-| `merge-stack` | Merge landing: dependency order, fix propagation, merge-only | Merging PRs / stacked slices |
+| `merge-stack` | Landing a branch: order, merge gate, fix propagation | Landing a branch (PR or local merge) |
 | `test-reliability` | Test reliability: topology modeling, atomic resources, isolation and teardown | Concurrency/resource-heavy tests; flaky diagnosis |
 | `optimize-performance` | Performance measurement, light/full optimization paths, stopping rules, measurement cards | Performance optimization/regression diagnosis; benchmark or performance-gate design |
 
@@ -180,7 +187,7 @@ flowchart LR
 - **Performance chain**: establish the baseline and no-change check first, then choose light for calibrated reuse or full for new benchmarks/multiple hypotheses. Measurement cards use a versioned Plan plus append-only Runs; optimization stopping and Claim acceptance are recorded separately.
 - **Review chain**: `structured-code-review` is the single methodology — Layer 1 runs `prose-quality` + `trim-cot-leakage` first, Layer 2 applies semantic checks per change surface. Carriers as needed: owner direct review of documents, main agent review of subagent code (writer ≠ reviewer), or a dispatched review. Evidence is mandatory: **prose is not evidence**.
 - **Change chain**: a finding touching claims → the four channels → Amendment / Abandon bookkeeping and epitaphs live in `manage-decision-records`; de-linking pointers is `trim-cot-leakage`'s.
-- **Quality-gate chain**: risky tests pass `test-reliability` design criteria → `pre-push-checks` selects evidence before push → `pr-description` records the two lists → `merge-stack` lands with approve + evidence. Engineering red lines: merge-only, never rebase / force-push, never `--no-verify`; a post-merge rollback is an owner-ruled revert commit (history moves forward; the lesson lands in the redo's spec).
+- **Quality-gate chain**: risky tests pass `test-reliability` design criteria → before a push, `git-push` folds WIP checkpoints and checks each outgoing commit on its own, then `pre-push-checks` selects the evidence → `pr-description` records the two lists when a PR is wanted → a branch lands through `merge-stack` with approve + evidence. Engineering red lines: merge-only, never rebase / force-push, never `--no-verify`; a post-merge rollback is an owner-ruled revert commit (history moves forward; the lesson lands in the redo's spec).
 - **Governance cross-cut**: `simplification-audit` runs the governance scan at topic closing (candidates recorded, never blocking), and its proposals use `manage-decision-records` formats and retention judgment; once the standalone corpus crosses a growth threshold, the scan raises a knowledge-base pruning for the owner to rule on.
 
 ## Adapting to your harness
@@ -267,7 +274,7 @@ diff -rq assets/skills ~/.kimi-code/skills || true
 diff -rq assets/references ~/.kimi-code/references || true
 ```
 
-The source contains 14 skills. Re-sync `missing/stale` entries. Files appearing only in the install directory are `unknown-origin`: report them and delete only after owner confirmation; personal skills do not count toward the total. Verify in a new session that the rules and skills load.
+The source contains 16 skills. Re-sync `missing/stale` entries. Files appearing only in the install directory are `unknown-origin`: report them and delete only after owner confirmation; personal skills do not count toward the total. Verify in a new session that the rules and skills load.
 
 ### Migrating to MiMo Code
 
@@ -401,7 +408,7 @@ diff -rq assets/skills ~/.<harness>/skills || true
 diff -rq assets/references ~/.<harness>/references || true
 ```
 
-Generic verification requires all 14 repository-owned skills to match their sources. Files found only in the install directory are `unknown-origin` and are never deleted automatically.
+Generic verification requires all 16 repository-owned skills to match their sources. Files found only in the install directory are `unknown-origin` and are never deleted automatically.
 
 ## Repository layout
 
@@ -409,7 +416,7 @@ Generic verification requires all 14 repository-owned skills to match their sour
 |---|---|
 | `assets/AGENTS.md` | The rule body (harness-agnostic; half of the composed file) |
 | `assets/adapters/` | One adapter fragment per harness + optional hook scripts |
-| `assets/skills/` | 14 skills, one directory with one `SKILL.md` each |
+| `assets/skills/` | 16 skills, one directory with one `SKILL.md` each |
 | `assets/references/` | `style/` (style, engineering principles, error handling) and `workflow/` (test method, GitHub Flow) |
 | `.githooks/` | R3 pre-commit hook reference implementation (plain git, portable to any harness) |
 | `docs/` | Local process records (specs, decision logs, topic workspaces); never committed or pushed |

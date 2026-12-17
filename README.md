@@ -37,7 +37,7 @@ flowchart TB
     IN["任务输入"] --> T["主题（无类型容器）"]
     T --> WI["工作项"]
     WI --> Q{"分流测试：Claims 现在可预写？"}
-    Q -->|"能"| B["建设型：write-spec<br/>评审 → 冻结 → 派发 → 验收 → 合并"]
+    Q -->|"能"| B["建设型：write-spec<br/>评审 → 冻结 → 派发 → 验收 → 落地"]
     Q -->|"须实验才知"| E["探索型：预注册 → 实验 → 结论"]
     E -.->|"结论 → 新工作项"| WI
     B -.->|"实现发现 → 新工作项"| WI
@@ -93,7 +93,7 @@ flowchart LR
     Q -->|"否"| S["停跑上报<br/>Progress 树 = 恢复点"]
 ```
 
-## Skill 集（14 个，四层）
+## Skill 集（16 个，四层）
 
 ```mermaid
 flowchart TB
@@ -113,7 +113,9 @@ flowchart TB
         SA["simplification-audit"]
     end
     subgraph FL["流程执行"]
+        GC["git-commit"]
         PPC["pre-push-checks"]
+        GP["git-push"]
         PRD["pr-description"]
         MST["merge-stack"]
         TR["test-reliability"]
@@ -127,6 +129,9 @@ flowchart TB
     SA -->|"提案"| MDR
     PPC -.->|"改并发测试先过"| TR
     PRD -->|"证据指针"| MST
+    GP -->|"先提交"| GC
+    GP -->|"出站证据"| PPC
+    GC -->|"提交信息文体"| PQ
 ```
 
 **场景入口**——三类写作：
@@ -157,9 +162,11 @@ flowchart TB
 
 | skill | 职责 | 触发 |
 |---|---|---|
+| `git-commit` | 提交把关：读 diff、提原子拆分方案、写 `[<slug>#S<n>] type:` 提交信息、在 pre-commit 钩子下提交、推送前折叠 WIP | 提交改动时；推送前 |
 | `pre-push-checks` | 推送把关：按改动面选最小检查集，带证据出门 | push / 标记 ready 前 |
+| `git-push` | 推送闸：折叠 WIP、逐条检查待推提交、跑出站证据、核对远端状态、身份闸、推送并验证 | 准备 push / 发布 / 同步到远端 |
 | `pr-description` | PR 叙事四节 + 验收最低项（两份清单） | 创建 / 更新 PR |
-| `merge-stack` | 合并落盘：依赖序、修复传播、merge-only | 合并 PR / 切片栈 |
+| `merge-stack` | 分支落地：落地顺序、合并闸、修复传播 | 分支落地（PR 或本地合并） |
 | `test-reliability` | 测试可靠性：拓扑建模、原子资源、隔离与 teardown | 并发/资源型测试；flaky 诊断 |
 | `optimize-performance` | 性能测量、轻量/完整优化路径、停止规则、测量卡 | 性能优化/回归诊断；基准或性能门禁设计 |
 
@@ -180,7 +187,7 @@ flowchart LR
 - **性能链**：先基线与零改动检查，再按已有校准选轻量路径、按新基准/多假设选完整路径；测量卡采用版本化 Plan + 追加 Runs，优化停止与 Claim 验收分别记录。
 - **审查链**：`structured-code-review` 是唯一方法论——Layer 1 先过 `prose-quality` + `trim-cot-leakage`，Layer 2 按改动面做语义检查。承载按需：owner 直审文稿、主 agent 审 subagent 代码（写者≠审者）、或派发审。证据硬要求：**prose 不是证据**。
 - **变更链**：实现发现触及判据 → 四通道分流 → Amendment / Abandon 的记账与墓志铭归 `manage-decision-records`，清引用归 `trim-cot-leakage`。
-- **质量门链**：并发测试先过 `test-reliability` 设计判据 → push 前 `pre-push-checks` 选证据 → `pr-description` 写清两份清单 → `merge-stack` 带 approve + 证据落盘。工程红线：merge-only、禁 rebase / force-push、禁 `--no-verify`；合并后回滚 = owner 裁决的 revert 正向 commit（不改历史，教训随重做 spec 落地）。
+- **质量门链**：并发测试先过 `test-reliability` 设计判据 → 推送前 `git-push` 先折叠 WIP、逐条检查待推提交，再由 `pre-push-checks` 选证据 → 需要时 `pr-description` 写清两份清单 → 分支经 `merge-stack` 带 approve + 证据落盘。工程红线：merge-only、禁 rebase / force-push、禁 `--no-verify`；合并后回滚 = owner 裁决的 revert 正向 commit（不改历史，教训随重做 spec 落地）。
 - **治理横切**：`simplification-audit` 在主题收尾做治理扫描（候选记账即可，不阻塞关闭），提案走 `manage-decision-records` 的格式与留存判断；独立记录累积超阈值时提请 owner 做知识库精简。
 
 ## 适配到你的 harness
@@ -267,7 +274,7 @@ diff -rq assets/skills ~/.kimi-code/skills || true
 diff -rq assets/references ~/.kimi-code/references || true
 ```
 
-仓源应含 14 个 skill。`missing/stale` 必须重新同步；`diff -rq` 中只在安装目录出现的文件标为 `unknown-origin`，仅报告、经 owner 确认后才删除，个人 skill 不参与数量统计。改完在新会话里验证规则与 skill 已加载。
+仓源应含 16 个 skill。`missing/stale` 必须重新同步；`diff -rq` 中只在安装目录出现的文件标为 `unknown-origin`，仅报告、经 owner 确认后才删除，个人 skill 不参与数量统计。改完在新会话里验证规则与 skill 已加载。
 
 ### 迁移到 MiMo Code
 
@@ -401,7 +408,7 @@ diff -rq assets/skills ~/.<harness>/skills || true
 diff -rq assets/references ~/.<harness>/references || true
 ```
 
-通用校验要求 14 个仓源 skill 内容一致；只在安装目录出现的文件标为 `unknown-origin`，不自动删除。
+通用校验要求 16 个仓源 skill 内容一致；只在安装目录出现的文件标为 `unknown-origin`，不自动删除。
 
 ## 仓库结构
 
@@ -409,7 +416,7 @@ diff -rq assets/references ~/.<harness>/references || true
 |---|---|
 | `assets/AGENTS.md` | 规则主体（harness 无关；合成迁移的一半） |
 | `assets/adapters/` | 每 harness 一个适配片段 + 可选 hooks 脚本 |
-| `assets/skills/` | 14 个 skill，每个一个目录一份 `SKILL.md` |
+| `assets/skills/` | 16 个 skill，每个一个目录一份 `SKILL.md` |
 | `assets/references/` | `style/`（风格、工程原则、错误处理）与 `workflow/`（测试法、GitHub Flow） |
 | `.githooks/` | R3 pre-commit 钩子参考实现（普通 git 钩子，任何 harness 通用） |
 | `docs/` | 本机过程记录（spec、Decision Log、主题工作区）；不提交、不推送 |

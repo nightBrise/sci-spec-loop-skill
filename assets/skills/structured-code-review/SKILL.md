@@ -1,6 +1,6 @@
 ---
 name: structured-code-review
-description: Use when reviewing a code change, a slice or batch diff, a whole spec branch, or subagent task output, and when composing a dispatched-review prompt — supplies the two-layer review methodology, evidence admissibility, the three-state verdict and report format, and the dispatch prompt composition.
+description: Use when reviewing a code change, a slice or batch diff, a whole spec's diff, or subagent task output, and when composing a dispatched-review prompt — supplies the two-layer review methodology, evidence admissibility, the three-state verdict and report format, and the dispatch prompt composition.
 ---
 
 # Structured Code Review
@@ -19,12 +19,12 @@ Governing rule: no evidence, no approve.
 - **Main agent review, or dispatched review, of subagent-written code** — the writer never reviews its own output. The main agent applies both layers itself, or hands a generic read-only subagent the composed review prompt below; whole-branch scope defaults to dispatch.
 - **Main-agent self pass** — small prose and small fixes; blocking requirement 1 plus a trim pass is the whole review.
 
-**Review objects.** A slice diff, the accumulated diff of a batch of mechanical slices, a whole spec branch against its base, or a subagent's task output. Name the object before reading; the rejection cap counts per object.
+**Review objects.** A slice diff, the accumulated diff of a batch of mechanical slices, a whole spec's diff — a branch against its base, or on `main` the range since the freeze commit — or a subagent's task output. Name the object before reading; the rejection cap counts per object.
 
 **Inputs.** Read the sources of truth present in the project — not all exist in every project:
 
 - Project rules: `AGENTS.md`, `CONVENTIONS.md`, or the equivalent standing rules.
-- GitHub Flow: `references/workflow/github-flow.md` — branch topology, commit format, direct-to-main list; the PR narrative and its minimum items live in `skills/pr-description` — verify description compliance against it.
+- GitHub Flow: `references/workflow/github-flow.md` — where work lands, commit rules, the push gate; the PR narrative and its minimum items live in `skills/pr-description` — verify description compliance against it.
 - Code style: the style document for each language the diff touches, resolved through the language → file index in the project rules (this workflow keeps its entries at `references/style/<lang>.md`).
 - Defensive patterns: the project's defensive-patterns documentation, if present.
 - Prose standard and leakage detection: `skills/prose-quality`, `skills/trim-cot-leakage`.
@@ -214,7 +214,7 @@ A dispatched review is a generic read-only subagent carrying a composed prompt. 
 
 1. **Read-only constraints.** State the available tools and permissions: file reads and the git whitelist above; never write a file, including through shell redirection; never run a mutating git command. Require the final message to be the complete, self-contained review report.
 2. **Methodology.** Instruct the subagent to load `structured-code-review` and apply its two layers, evidence admissibility, and report format. Do not restate the methodology in the prompt — a second copy drifts from this skill.
-3. **Review object.** Give the frozen spec path, the owning topic's `decisions.md`, and every referenced standalone Decision Record; the diff range (slice `base..head`, the accumulated range since the last batch review, or the whole branch against its base for a whole-spec review); and what lies outside the review scope. For task output, attach the task report so a recorded deviation is distinguished from an unexplained unmet Claim.
+3. **Review object.** Give the frozen spec path, the owning topic's `decisions.md`, and every referenced standalone Decision Record; the diff range (slice `base..head`, the accumulated range since the last batch review, or for a whole-spec review the branch against its base — on `main`, the range since the freeze commit); and what lies outside the review scope. For task output, attach the task report so a recorded deviation is distinguished from an unexplained unmet Claim.
 4. **Verdict contract.** Require the three-state verdict, the evidence rule (no evidence → never `approve`), the findings format, the review object named for the rejection cap, and the report content. Never accept a verdict that lacks evidence; send it back for the missing proof.
 
 - Dispatch to a model satisfying the review role's relative constraint (`AGENTS.md`, model rules); the mapping lives in the harness adapter. Never name a model in the prompt.

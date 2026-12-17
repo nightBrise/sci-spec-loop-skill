@@ -1,6 +1,6 @@
 ---
 name: merge-stack
-description: Use when merging a pull request or landing a stacked slice or spec series. Owns landing order, the per-layer merge gate, and propagation of upstream review fixes into downstream layers.
+description: Use when landing a branch on its base — a local merge or a pull request, single or stacked. Owns landing order, the per-layer merge gate, and propagation of upstream review fixes into downstream layers.
 ---
 
 # Merge Stack
@@ -10,10 +10,9 @@ on is already in its base, its review requirement is met, and its evidence
 holds. A review fix does not stay where it was made — it must reach every
 downstream layer that carries the affected code before that layer merges.
 
-This is guidance, not a script. See `references/workflow/github-flow.md` for the
-git topology and merge method; `AGENTS.md` for the red lines, stop list, and
-governance direct-push list; `skills/structured-code-review` for the verdict and
-evidence standard.
+This is guidance, not a script. See `references/workflow/github-flow.md` for
+where work lands and the merge method; `AGENTS.md` for the red lines and stop
+list; `skills/structured-code-review` for the verdict and evidence standard.
 
 ## Inputs and exclusions
 
@@ -26,8 +25,10 @@ Required inputs:
 A missing required input is reported and stops the merge; never merge on an
 earlier plan.
 
-Scope is one merge train: a spec's slice series into its spec branch, or a
-stack of spec PRs into `main`.
+Scope is landing a branch on its base: one branch, or a stack in which each
+branch bases on the one before it. Two landing modes share the gate — a pull
+request, whose description carries the acceptance record, or a local merge,
+whose merge message carries the same minimum items.
 
 Always excluded:
 
@@ -36,9 +37,8 @@ Always excluded:
 - Resolving semantic conflicts; a merge conflict is a stop-list item — stop and report.
 - Rebasing, force-pushing, or any other history rewrite; a stop-list red line, never a tool.
 
-Exemption: governance direct pushes — the freeze commit, Progress updates, and
-DR status transitions on `main` — are not layers: never order them, wait on
-them, or merge them as a layer (see `AGENTS.md`, GitHub Flow conventions).
+Exemption: work that lived on `main` from the start is not a layer — nothing
+to land; the push gate (`skills/git-push`) already covered it.
 
 ## The one test
 
@@ -50,7 +50,7 @@ dependencies — with no rewritten history anywhere beneath it?
 
 | Failure | Sign | Remedy |
 |---|---|---|
-| Out-of-order merge | A dependent layer lands first, e.g. `[S2]` merges into the spec branch while `[S1]` is open | Re-derive order from live bases before every merge; never merge a layer whose base lags a dependency |
+| Out-of-order merge | A dependent layer lands first, e.g. a branch merges while the branch it bases on is still open | Re-derive order from live bases before every merge; never merge a layer whose base lags a dependency |
 | Lost fix | A review fix lands in layer n while layer n+1 still carries the pre-fix code | After landing a fix, merge the updated upstream layer into every affected downstream layer and re-run its evidence |
 | History pollution | A layer is rebased or force-pushed, rewriting history that dependents build on | Update a branch only by merging its base in; stop on any rewrite attempt (stop list) |
 
@@ -75,14 +75,11 @@ dependencies — with no rewritten history anywhere beneath it?
 All four hold before a layer merges (merge preconditions: see `AGENTS.md`,
 GitHub Flow conventions):
 
-- A contract layer or a PR has an `approve` verdict covering its head, and every commit after it has been re-reviewed (see `skills/structured-code-review`, Incremental re-review).
+- The branch has an `approve` verdict covering its head, and every commit after it has been re-reviewed (see `skills/structured-code-review`, Incremental re-review).
+- The acceptance record exists: the PR description (`skills/pr-description`) or, for a local merge, the merge message with the same minimum items.
 - Evidence for the layer's Claims was run at the current head (see `skills/pre-push-checks`).
 - The base already contains every dependency.
 - The diff does not touch the frozen spec (see `AGENTS.md`, pre-merge spec gate).
-
-A mechanical slice is the exception: it merges on its L0/L1 evidence and
-receives the batch review at wave completion (see
-`references/workflow/github-flow.md`, Slice merge rules).
 
 A failed gate returns the layer to the fix loop; never merge around it.
 
@@ -114,7 +111,8 @@ A failed gate returns the layer to the fix loop; never merge around it.
 3. Gate it: the tier's review requirement, evidence run at the head, spec
    untouched, base current.
 4. Run its evidence; red returns it to the fix loop and blocks the merge.
-5. Merge with a merge commit into its base.
+5. Merge with a merge commit into its base — locally, or through the PR; a
+   local merge's message carries the acceptance minimum items.
 6. Propagate any fix this layer carried into every affected downstream layer;
    re-run each one's evidence.
 7. Confirm the merge landed, re-derive the remaining order, and repeat from
@@ -124,9 +122,9 @@ A failed gate returns the layer to the fix loop; never merge around it.
 
 ## Collaboration
 
-- `references/workflow/github-flow.md` owns branch topology, merge-only updates, commit format, and the direct-to-main list.
-- `AGENTS.md` owns the stop list, the pre-merge spec gate, and the governance direct-push list.
+- `references/workflow/github-flow.md` owns where work lands, merge-only updates, commit rules, and the push gate.
+- `AGENTS.md` owns the stop list and the pre-merge spec gate.
 - `skills/structured-code-review` owns the verdict, its scope after a push, and the evidence standard.
 - `skills/pre-push-checks` owns check selection; this skill calls it before every merge.
 - `skills/pr-description` owns the narrative and the evidence pointers this skill consumes.
-- `skills/write-spec` owns the `Dependencies` declarations that define the order.
+- `references/workflow/github-flow.md` owns which branch bases on which; the base relation defines the order.

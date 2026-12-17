@@ -89,8 +89,7 @@ For each changed surface, name the check that would fail if that surface regress
 3. Route risky tests: if the range adds or changes a concurrency-, resource-, subprocess-, or async-heavy test, settle its design first (`see skills/test-reliability`).
 4. Run each selected check once, writing the ledger entry as it finishes.
 5. On failure, fix and re-select; do not push until the failing surface is green on the current tree.
-6. Push, then verify the remote ref matches local `HEAD`.
-7. Report only what ran: each command, its result, and the tree state; list selected-but-unrun checks with the reason; name the verified ref.
+6. Report only what ran: each command, its result, and the tree state; list selected-but-unrun checks with the reason; name the ref the push would update. The push itself is `git-push`'s.
 
 **Report content.** Exact command lines and observed results, the tree they ran on, and every selected check that did not run with its reason. A check not run, a filtered run that selected nothing, or a pending CI job is never reported as passing.
 
@@ -100,4 +99,5 @@ For each changed surface, name the check that would fail if that surface regress
 - **`references/workflow/github-flow.md`:** owns push, rewrite, and PR rules, including the ban list; this skill selects evidence, never permissions.
 - **`test-reliability`:** owns test reliability design; this skill forwards risky test changes and consumes its verdict before accepting green.
 - **`structured-code-review`:** owns test strength and review-side evidence admissibility; review checks that the reported evidence exists rather than re-running it.
-- **`main agent`:** invokes this skill before a push, a ready-for-review transition, or any claim that checks pass.
+- **`git-push`:** invokes this skill at its evidence step and owns the push itself.
+- **`main agent`:** invokes this skill before a ready-for-review transition or any claim that checks pass.

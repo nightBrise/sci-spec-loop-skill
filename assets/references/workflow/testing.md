@@ -13,8 +13,8 @@ and the git topology the tiers run on by `github-flow.md` in this directory.
 |---|---|---|---|
 | L0 focus self-test | Changed-file-scoped focused tests | Per slice, before every commit | Git pre-commit hook — mechanical |
 | L1 claim mapping | Claim → named verification artifact | At slice completion; checked at review and acceptance | write-spec rule, verified at review and the acceptance gate |
-| L2 integration | Cross-slice behavior through real entry paths | At wave completion or after merging into the spec branch | Batch review / slice-merge evidence |
-| L3 full regression | Whole suite, plus CI | Before PR merge, and in CI | Merge precondition; never inside a hook |
+| L2 integration | Cross-slice behavior through real entry paths | At wave completion | Batch review evidence |
+| L3 full regression | Whole suite, plus CI | Before a spec lands, and in CI | Landing precondition; never inside a hook |
 
 **L0 — focus self-test.** Before a slice commit exists, the focused tests
 covering the staged changed files run and pass. Scoping follows
@@ -37,12 +37,13 @@ check, and the acceptance gate all serve.
 **L2 — integration.** Cross-slice behavior is exercised through the shipped
 entry paths — CLI, loader, worker, subprocess — not through hand-mounted
 modules, which do not catch invalid exports or wiring mistakes. L2 runs at
-wave completion or after slices merge into the spec branch, catching what
-per-slice focused tests cannot: two individually green slices that disagree
-at their boundary.
+wave completion, once the wave's slices are committed on the current line,
+catching what per-slice focused tests cannot: two individually green slices
+that disagree at their boundary.
 
-**L3 — full regression.** The whole suite runs before the spec PR merges and
-again in CI. It never runs inside a hook: a hook that runs the full suite on
+**L3 — full regression.** The whole suite runs before a spec lands — through
+its PR or on `main` — and again in CI when the repository has one. It never
+runs inside a hook: a hook that runs the full suite on
 every commit taxes every slice to guard against every regression, while
 merge-time plus CI already covers the whole diff exactly where that is
 cheapest.

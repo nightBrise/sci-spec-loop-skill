@@ -65,8 +65,9 @@ no spec.
 - Decision format, lifecycle, and retention: `skills/manage-decision-records`.
 - Review method, verdicts, and evidence: `skills/structured-code-review`.
 - Preregistration content and its freeze: `skills/write-research-outline`.
-- Git topology, push, and merge: `references/workflow/github-flow.md`,
-  `skills/pre-push-checks`, `skills/merge-stack`.
+- Git topology, commit, push, and merge: `references/workflow/github-flow.md`,
+  `skills/git-commit`, `skills/pre-push-checks`, `skills/git-push`,
+  `skills/merge-stack`.
 
 **Exemptions.**
 
@@ -93,11 +94,11 @@ Slice kinds, by what the Claims touch:
 
 | Kind | Sign | Disposition |
 |---|---|---|
-| Contract | A Claim touches an external contract, a Global Constraint, or a cross-module boundary | Reviewed before merging into the spec branch |
-| Mechanical | Tests-only, docs-only, or a mechanical edit | Merges on L0/L1 evidence; batch-reviewed |
+| Contract | A Claim touches an external contract, a Global Constraint, or a cross-module boundary | Reviewed; the next slice starts only on `approve` |
+| Mechanical | Tests-only, docs-only, or a mechanical edit | Commits on L0/L1 evidence; batch-reviewed at wave completion |
 
-Merge rules and evidence tiers: `references/workflow/github-flow.md`,
-`references/workflow/testing.md`.
+Slice sequence, merge rules, and evidence tiers:
+`references/workflow/github-flow.md`, `references/workflow/testing.md`.
 
 Ways a draft fails:
 
@@ -177,8 +178,10 @@ lives at `docs/topics/<topic>/decisions.md`, and standalone records live at
 - <behavior a reader would otherwise assume is included>
 ```
 
-- One `[Sn]` = one dispatchable unit: one implementer, one slice branch, one
-  main commit (`references/workflow/github-flow.md`).
+- One `[Sn]` = one dispatchable unit: one implementer, one main commit on the
+  current line (`references/workflow/github-flow.md`; message and procedure:
+  `skills/git-commit`). Outside the spec and in commit tags a slice is named
+  by its full id `[<slug>#S<n>]`.
 - Every `[Sn]` carries a review tier, an optional dependency list, and at least
   one Claim; a section without Claims gains one or merges into another.
 - A tier found wrong mid-run is handled as contract from discovery onward,
@@ -230,9 +233,11 @@ lives at `docs/topics/<topic>/decisions.md`, and standalone records live at
 
 ### Freeze
 
-- Freeze is one commit: the spec and the owning topic's `decisions.md`, direct
-  to `main` (`references/workflow/github-flow.md`).
-- Never commit the draft before the freeze.
+- A draft may be committed with its status line reading `未冻结`; the freeze
+  is one commit that flips the status to frozen, names the owner's approval,
+  and lands with the owning topic's `decisions.md` entry
+  (`references/workflow/github-flow.md`, Records). No slice is dispatched
+  against a draft.
 - Gate: the owner's approval in interactive mode; an `approve` verdict from the
   dispatched review in unattended mode (`skills/structured-code-review`).
 - The pre-freeze review re-runs the dispatch test and the defect taxonomy
@@ -310,8 +315,9 @@ contract. This is an acceptance disposition, not a fifth contract-change channel
    (`skills/manage-decision-records`), with `Delivery: no-change`, the ruling
    actor, coverage, a review condition, and baseline evidence. In unattended
    operation, only this clean case may be accepted automatically.
-3. If the whole spec is no-change, close it without a branch or PR. If it is not
-   yet frozen, do not create an implementation spec merely to wrap the evidence.
+3. If the whole spec is no-change, close it through its acceptance record
+   alone. If it is not yet frozen, do not create an implementation spec merely
+   to wrap the evidence.
 4. If only part of the spec is no-change, implement the remaining slices and cite
    baseline evidence for each no-change Claim in the PR's Testing section.
 5. Mark the accepted item `done`; no-change is not a deviation and does not
@@ -324,26 +330,19 @@ Use when the measure is wrong and the deliverable is unchanged.
 1. **Judge the nature.** Changing how the deliverable is measured — method,
    calibration, acceptance operation — is an amendment; changing what is
    delivered — capability, scope, goal — is an abandon; unsure goes to the
-   owner.
-2. **Check hard boundaries.** A change touching `Global Constraints` or
-   `Out of Scope` is substantive: stop and take the owner's ruling. A
-   preregistered criterion never enters this procedure.
-3. **Compute the information duty.** Count every amendment batch on this spec,
-   including the requested one; summarize original versus current Claims.
-   Present both in the ruling request.
-4. **Check the cumulative trigger.** The third amendment, or any amendment
-   touching ≥3 Claims, forces a whole-contract ruling: original and current
-   Claims side by side, owner decides continue or abandon. An alarm, not a
-   quota.
-5. **Take the ruling.** Unattended, an amendment request is a stop ("needs user
+   owner. A change touching `Global Constraints` or `Out of Scope` is
+   substantive: stop and take the owner's ruling. A preregistered criterion
+   never enters this procedure.
+2. **Take the ruling.** Unattended, an amendment request is a stop ("needs user
    judgment"). The owner approves with new criteria text or declines; never
-   self-approve.
-6. **Append the batch** at the end of the spec: number, replaced Claims, new
+   self-approve. On a spec's third amendment, the ruling also weighs abandon.
+3. **Append the batch** at the end of the spec: number, replaced Claims, new
    promise sentences, decision pointer. Original Claims stay untouched.
-7. **Record the decision entry** and supersede the old criteria in the log
+   Re-freeze by naming the amendment's decision entry on the status line; the
+   owner's ruling outranks the pre-freeze gate, which is not re-run.
+4. **Record the decision entry** and supersede the old criteria in the log
    (`skills/manage-decision-records`); never mark the correction in the Claim.
-8. **Re-freeze** by naming the amendment's decision entry on the status line.
-   The owner's ruling outranks the pre-freeze gate, which is not re-run.
+   Implementation that the new criteria require follows as ordinary work.
 
 ```markdown
 ## Amendment 1 — <what changed>
@@ -426,8 +425,9 @@ Git history keeps the deleted text; the worktree keeps only current truth.
 7. Loop review → revise → re-review until `approve`; freeze on the owner's
    explicit approval or the unattended verdict. Never freeze on `needs fixes`
    or `reject`.
-8. Commit spec and log in the freeze commit, direct to `main`
-   (`references/workflow/github-flow.md`).
+8. Commit the freeze: flip the spec's status line to frozen and record the
+   approval in the topic `decisions.md`, one commit
+   (`references/workflow/github-flow.md`, Records).
 9. Hand off: the main agent dispatches one implementer per `[Sn]` with its
    entries and attached records; an unassemblable brief returns here
    (`AGENTS.md`, Dispatch brief).
@@ -455,10 +455,11 @@ git mechanics are cited, never restated.
   which arrive strong-frozen.
 - **`skills/prose-quality`**: complete propositions in spec and decision prose.
 - **`skills/trim-cot-leakage`**: Class 1 de-linking on abandon; leakage audit.
-- **`references/workflow/github-flow.md`**: branch per spec, freeze commit,
-  slice merge rules, pre-merge spec gate.
-- **`skills/pre-push-checks`**, **`skills/merge-stack`**: push evidence and
-  merge order; this skill adds no git rule.
+- **`references/workflow/github-flow.md`**: where work lands, the freeze
+  commit, slice sequence, pre-merge spec gate.
+- **`skills/git-commit`**, **`skills/pre-push-checks`**,
+  **`skills/git-push`**, **`skills/merge-stack`**: commit standard, push
+  evidence, push procedure, and merge order; this skill adds no git rule.
 - **`skills/pr-description`**: carries the deviation and deferred lists this
   skill's entries feed.
 - **`skills/write-research-report`**: reports are deliverables; abandon never

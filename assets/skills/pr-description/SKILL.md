@@ -28,7 +28,9 @@ A missing required input is reported and stops the write; never reconstruct an
 entry from memory.
 
 Scope is the PR's own diff against its base; for a stacked PR, that is this
-layer only.
+layer only. A pull request is an optional carrier — a branch may also land by
+a local merge whose message carries the same minimum items
+(`skills/merge-stack`).
 
 Always excluded:
 
