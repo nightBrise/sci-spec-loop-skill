@@ -93,7 +93,7 @@ flowchart LR
     Q -->|"否"| S["停跑上报<br/>Progress 树 = 恢复点"]
 ```
 
-## Skill 集（16 个，四层）
+## Skill 集（17 个，四层）
 
 ```mermaid
 flowchart TB
@@ -275,7 +275,7 @@ diff -rq assets/skills ~/.kimi-code/skills || true
 diff -rq assets/references ~/.kimi-code/references || true
 ```
 
-仓源应含 16 个 skill。`missing/stale` 必须重新同步；`diff -rq` 中只在安装目录出现的文件标为 `unknown-origin`，仅报告、经 owner 确认后才删除，个人 skill 不参与数量统计。改完在新会话里验证规则与 skill 已加载。
+仓源应含 17 个 skill。`missing/stale` 必须重新同步；`diff -rq` 中只在安装目录出现的文件标为 `unknown-origin`，仅报告、经 owner 确认后才删除，个人 skill 不参与数量统计。改完在新会话里验证规则与 skill 已加载。
 
 ### 迁移到 MiMo Code
 
@@ -409,7 +409,7 @@ diff -rq assets/skills ~/.<harness>/skills || true
 diff -rq assets/references ~/.<harness>/references || true
 ```
 
-通用校验要求 16 个仓源 skill 内容一致；只在安装目录出现的文件标为 `unknown-origin`，不自动删除。
+通用校验要求 17 个仓源 skill 内容一致；只在安装目录出现的文件标为 `unknown-origin`，不自动删除。
 
 ## 仓库结构
 
@@ -417,7 +417,7 @@ diff -rq assets/references ~/.<harness>/references || true
 |---|---|
 | `assets/AGENTS.md` | 规则主体（harness 无关；合成迁移的一半） |
 | `assets/adapters/` | 每 harness 一个适配片段 + 可选 hooks 脚本 |
-| `assets/skills/` | 16 个 skill，每个一个目录一份 `SKILL.md` |
+| `assets/skills/` | 17 个 skill，每个一个目录一份 `SKILL.md` |
 | `assets/references/` | `style/`（风格、工程原则、错误处理）与 `workflow/`（测试法、GitHub Flow） |
 | `.githooks/` | R3 pre-commit 钩子参考实现（普通 git 钩子，任何 harness 通用） |
 | `docs/` | 本机过程记录（spec、Decision Log、主题工作区）；不提交、不推送 |

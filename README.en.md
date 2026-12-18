@@ -93,7 +93,7 @@ flowchart LR
     Q -->|"no"| S["Stop and report<br/>Progress tree = recovery point"]
 ```
 
-## The skill set (16, in four layers)
+## The skill set (17, in four layers)
 
 ```mermaid
 flowchart TB
@@ -275,7 +275,7 @@ diff -rq assets/skills ~/.kimi-code/skills || true
 diff -rq assets/references ~/.kimi-code/references || true
 ```
 
-The source contains 16 skills. Re-sync `missing/stale` entries. Files appearing only in the install directory are `unknown-origin`: report them and delete only after owner confirmation; personal skills do not count toward the total. Verify in a new session that the rules and skills load.
+The source contains 17 skills. Re-sync `missing/stale` entries. Files appearing only in the install directory are `unknown-origin`: report them and delete only after owner confirmation; personal skills do not count toward the total. Verify in a new session that the rules and skills load.
 
 ### Migrating to MiMo Code
 
@@ -409,7 +409,7 @@ diff -rq assets/skills ~/.<harness>/skills || true
 diff -rq assets/references ~/.<harness>/references || true
 ```
 
-Generic verification requires all 16 repository-owned skills to match their sources. Files found only in the install directory are `unknown-origin` and are never deleted automatically.
+Generic verification requires all 17 repository-owned skills to match their sources. Files found only in the install directory are `unknown-origin` and are never deleted automatically.
 
 ## Repository layout
 
@@ -417,7 +417,7 @@ Generic verification requires all 16 repository-owned skills to match their sour
 |---|---|
 | `assets/AGENTS.md` | The rule body (harness-agnostic; half of the composed file) |
 | `assets/adapters/` | One adapter fragment per harness + optional hook scripts |
-| `assets/skills/` | 16 skills, one directory with one `SKILL.md` each |
+| `assets/skills/` | 17 skills, one directory with one `SKILL.md` each |
 | `assets/references/` | `style/` (style, engineering principles, error handling) and `workflow/` (test method, GitHub Flow) |
 | `.githooks/` | R3 pre-commit hook reference implementation (plain git, portable to any harness) |
 | `docs/` | Local process records (specs, decision logs, topic workspaces); never committed or pushed |
