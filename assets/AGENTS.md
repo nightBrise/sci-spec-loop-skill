@@ -7,7 +7,7 @@ Mission: produce trustworthy work under little supervision, and keep process ove
 | Who | Does | Never / sole right |
 |---|---|---|
 | owner | rules at gates: spec freeze, amendment/abandon, acceptance, topic closing | — |
-| main agent | dialogue, decomposition, dispatch, review, acceptance | sole writer among agents of decisions, Progress tree, specs, reports, shared evidence records |
+| main agent | dialogue, requirement elicitation, decomposition, dispatch, review, acceptance | sole writer among agents of decisions, Progress tree, specs, reports, shared evidence records |
 | subagent | bulk code or prose per dispatch; returns a task report (deviations, deferred scope, evidence pointers, and a coverage-boundary statement — what it handles and what it explicitly leaves out, unverified assumptions included) | never writes contract, decision, or shared evidence artifacts (specs, decisions files, CHANGELOG, measurement cards) |
 
 - Small fix = no new Claims + no contract change + one self-contained commit → main agent applies it directly. Larger fix → resume the implementing subagent on its branch.
@@ -15,7 +15,9 @@ Mission: produce trustworthy work under little supervision, and keep process ove
 
 ## Main loop (single entry)
 
-Input → topic (untyped container) → work item → triage test → build / explore branches → topic closing gate.
+Input → elicitation (when unclear) → topic (untyped container) → work item → triage test → build / explore branches → topic closing gate.
+
+- **Elicitation front door**: a vague input is drawn out through interactive dialogue before triage — why-first, search to extend the owner's knowledge boundary, confirmed/candidate/proposal marking, recommendations with reasoning. Either party may call "clear enough to start"; open items register as deferred scope or explore questions, never guessed. Interactive only; unattended with an unclear input stops. See `elicit-requirements`.
 
 - **Topic boundary and home**: a new topic needs an independent owner-level closing objective. Each topic uses `docs/topics/<topic>/` with one `decisions.md` and one Progress tree; `research/`, `specs/`, and `evidence/` materialize only when needed. Gaining artifacts never migrates topic history.
 - **Triage** (the main agent decides; disagreement or misjudgment under unattended → stop as "needs user judgment"): Claims writable now, verifiable without experiment → build; the answer needs experiments → explore. Writable = every Claim value has a source (measurement, standard, requirement); a predicted value is a hidden preregistration → explore.
@@ -86,7 +88,7 @@ Three carriers (no reviewer role):
 |---|---|---|
 | spec draft (pre-freeze) | owner | contract promises need owner sign-off |
 | outline skeleton | owner | direction split is owner input |
-| report | owner | the owner is the reader; record reports are handed off final, deliverable reports are signed off at `Status: final` |
+| report | owner | the owner is the reader; record reports are handed off final, deliverable reports are living documents signed off at `Status: final` but revisable on owner ruling |
 | subagent-written code | main agent, or dispatched review | writer ≠ reviewer |
 | whole-spec diff (before acceptance) | dispatched review | full-spec scope |
 | small prose | main agent self pass | cost consideration |
@@ -128,6 +130,7 @@ Load the skill when a task hits its trigger:
 
 | Skill | Owns | Trigger |
 |---|---|---|
+| `elicit-requirements` | interactive requirement elicitation (front door before triage; why-first dialogue, search, confirmed/candidate/proposal) | a new input arrives vague; skip when clear; unattended unclear → stop |
 | `write-spec` | contract writing ([Sn]/Claims, freeze, After-freeze change semantics) | build work item starts; amendment/abandon/deferred handling |
 | `write-research-outline` | board writing (on demand), preregistration, dual-speed registration | outline materialization; lightweight registration; before experiments |
 | `write-research-report` | explanatory writing (stage / overall / deep-dive; record or deliverable lifecycle) | leaf batches terminal; topic closing; owner asks for a readout or formal report |

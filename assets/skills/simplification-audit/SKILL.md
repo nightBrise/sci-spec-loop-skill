@@ -1,6 +1,6 @@
 ---
 name: simplification-audit
-description: Use when the owner asks to simplify, clean up, reduce surface area, find dead code, or audit over-engineering, and at the topic-closing governance scan — finds maintenance obligations that can be deleted, classifies each candidate as delete / narrow / keep, and records it in manage-decision-records' formats. Retention judgment stays with manage-decision-records.
+description: Use when the owner asks to simplify, clean up, reduce surface area, find dead code, or audit over-engineering, at the topic-closing governance scan, and at a major-version-boundary deep clean — finds maintenance obligations that can be deleted, classifies each candidate as delete / narrow / keep, and records it in manage-decision-records' formats. Retention judgment stays with manage-decision-records.
 ---
 
 # Simplification Audit
@@ -23,6 +23,7 @@ Governing rule: remove the obligation, not the symptom. A candidate earns its pl
 
 - Survey — the owner asks for simplification; the whole requested scope is in play.
 - Closing routine — the topic-closing governance scan (`AGENTS.md` checklist item 5); one time-boxed pass over the topic's own assets, not a repository audit.
+- Version-boundary deep clean — at a major-version boundary, a deep tidy of architecture, code, and documentation that lands recorded candidates as refactor work items, not merely records them.
 
 **Always excluded.**
 
@@ -117,6 +118,24 @@ For asynchronous machinery, map each promise, flag, cancellation path, disposer,
 - Never block closing on the routine: the gate requires that the scan happened, not that its candidates are resolved.
 - Report the scan scope and the candidate count; zero candidates is evidence.
 - Count the standalone corpus at each scan; when it has grown by ten records since the last pruning, raise a knowledge-base pruning for the owner to rule on (the owner may also call one at any time). The run is `manage-decision-records`' retention judgment — its topic-closing batch step 6 as a dedicated pass, with the owner ruling on each disposition.
+
+### Version-boundary deep clean
+
+At a major-version boundary (a release, a contract re-freeze), run a deep clean
+over architecture, code, and documentation. Unlike the closing routine, this pass
+*lands* candidates: each delete/narrow disposition becomes a refactor work item
+through `AGENTS.md` triage and `skills/write-spec`, not a recorded proposal left
+open. It is build activity — refactoring needs contracts — so it routes through
+normal work items and owner acceptance; this skill still records and organizes,
+it does not implement.
+
+- Trigger is the version boundary, owner-called; it is cross-topic, not the
+  per-topic closing gate.
+- Keep sources still holds (`skills/record-discipline` context hygiene): the deep
+  clean removes maintenance obligations and prunes projections, never deletes
+  evidence or history without owner ruling.
+- Daily hygiene is light and continuous; this is the heavy periodic pass. The two
+  are a double track, not substitutes.
 
 ## Workflow
 

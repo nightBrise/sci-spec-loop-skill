@@ -98,7 +98,8 @@ quota.
 - **Not an archive.** No decision artifact is deleted for being old, long, or
   unwelcome; deletion follows the policy alone.
 - **Not a deletion license for history.** Superseded entries and rejected
-  records stay alive and annotated.
+  records stay alive and annotated by default; only an owner ruling deletes them
+  (see Deletion policy).
 
 ## Specialized mechanisms
 
@@ -181,10 +182,16 @@ Specs: <implementing spec links>  or  `Specs: none — <why>`
 | rejected standalone record | keep | the home of promoted knowledge |
 
 - Delete an abandoned item's spec-local process files whole; never delete the
-  shared topic log or an individual entry from a live log.
+  shared topic log or an individual entry from a live log as a routine revision
+  act.
 - The epitaph lands in the same commit as the deletion; git history keeps the
   past, the worktree keeps current truth (`write-spec` owns the procedure).
 - Age, length, and dislike are never deletion criteria.
+- **Owner-ruled deletion.** The owner may rule the outright deletion of any
+  record or source; this is the only general deletion authority and it overrides
+  the keep defaults above. Record the ruling as a decision entry with its reason;
+  git history keeps the past. Daily hygiene never deletes on its own
+  (`skills/record-discipline`, Context hygiene).
 
 ### Standalone lifecycle
 

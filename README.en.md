@@ -16,7 +16,7 @@ flowchart LR
 ```
 
 - **Owner (human)**: sets direction and requirements, and rules at the key gates — spec freeze, amendment/abandon, acceptance, topic closing.
-- **Main agent**: talks with the human, understands requirements, decomposes work, dispatches, reviews, and accepts; the **sole writer** among agents of decisions, progress, contracts, reports, and shared evidence (the owner rules on a deliverable report's draft and may edit it directly). Applies small fixes directly; resumes the implementing subagent for large ones.
+- **Main agent**: talks with the human, elicits and understands requirements, decomposes work, dispatches, reviews, and accepts; the **sole writer** among agents of decisions, progress, contracts, reports, and shared evidence (the owner rules on a deliverable report's draft and may edit it directly). Applies small fixes directly; resumes the implementing subagent for large ones.
 - **Subagent**: implements the dispatched task (bulk code or prose) and returns a task report plus isolated raw artifacts; never writes contract, decision, or shared evidence artifacts.
 
 ### Eight core ideas
@@ -138,9 +138,10 @@ flowchart TB
 
 | Skill | Owns | Trigger |
 |---|---|---|
+| `elicit-requirements` | Interactive requirement elicitation (front door before triage): why-first dialogue, search to extend the knowledge boundary, confirmed/candidate/proposal | A new input arrives vague; skip when clear; unattended unclear → stop |
 | `write-spec` | Contract writing: `[Sn]`/Claims, freeze, after-freeze change procedures | A build work item starts; amendment / abandon / deferred handling |
 | `write-research-outline` | Board writing (materialized on demand), preregistration, dual-speed registration | Board materialization; lightweight registration; before experiments |
-| `write-research-report` | Explanatory writing: stage / overall / deep-dive reports; record reports are write-once, deliverable reports are reviewed to final | Leaf batches terminal; topic closing; owner asks for a readout or formal report |
+| `write-research-report` | Explanatory writing: stage / overall / deep-dive reports; record reports are write-once, deliverable reports are living documents under owner revision (final is a sign-off milestone, revisable) | Leaf batches terminal; topic closing; owner asks for a readout or formal report |
 
 **Record governance** — putting "one source, many projections" into practice:
 
@@ -182,7 +183,7 @@ flowchart LR
     end
 ```
 
-- **Writing chain**: `record-discipline` tickets every unit before writing (belong? where? how big? source?) → the artifact skill's genre writing → RD verification → hand-off. Record reports are final at hand-off; deliverable reports enter the owner's review loop and freeze at `Status: final`. High-frequency outline updates ride the light path (registration completes immediately).
+- **Writing chain**: `record-discipline` tickets every unit before writing (belong? where? how big? source?) → the artifact skill's genre writing → RD verification → hand-off. Record reports are final at hand-off; deliverable reports enter the owner's review loop and are signed off at `Status: final` (a milestone, revisable on owner ruling). High-frequency outline updates ride the light path (registration completes immediately).
 - **Dispatch chain**: every brief carries verbatim goals/Claims, skill and mode, boundaries, evidence contract, stopping/escalation, and task report. The generic structure lives in `assets/AGENTS.md`, domain increments in their owning skills, and complete prompts are not persisted by default.
 - **Performance chain**: establish the baseline and no-change check first, then choose light for calibrated reuse or full for new benchmarks/multiple hypotheses. Measurement cards use a versioned Plan plus append-only Runs; optimization stopping and Claim acceptance are recorded separately.
 - **Review chain**: `structured-code-review` is the single methodology — Layer 1 runs `prose-quality` + `trim-cot-leakage` first, Layer 2 applies semantic checks per change surface. Carriers as needed: owner direct review of documents, main agent review of subagent code (writer ≠ reviewer), or a dispatched review. Evidence is mandatory: **prose is not evidence**.

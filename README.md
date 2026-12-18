@@ -16,7 +16,7 @@ flowchart LR
 ```
 
 - **owner（人）**：定方向、给需求，在关键闸口裁决——spec 冻结、amendment/abandon、验收、主题收尾。
-- **主 agent**：与人对话、理解需求、拆解任务、派发、审查与验收；决策、进度、契约、报告、共享证据的**唯一写者**（agent 内；交付型报告的审阅稿由 owner 裁决，owner 可直接改）。少量修复亲自改，大量修复 resume 原 subagent 继续。
+- **主 agent**：与人对话、澄清与理解需求、拆解任务、派发、审查与验收；决策、进度、契约、报告、共享证据的**唯一写者**（agent 内；交付型报告的审阅稿由 owner 裁决，owner 可直接改）。少量修复亲自改，大量修复 resume 原 subagent 继续。
 - **subagent**：实现主 agent 派发的任务（大量代码或成篇文字），交付 task report 与独立原始产物；不写契约、决策或共享证据工件。
 
 ### 八条核心观念
@@ -138,9 +138,10 @@ flowchart TB
 
 | skill | 职责 | 触发 |
 |---|---|---|
+| `elicit-requirements` | 交互式需求澄清（triage 前门）：why 先行对话、检索补知识边界、确定/候选/提议三分 | 新输入模糊时；清楚则跳过；无人值守遇不清即停 |
 | `write-spec` | 契约写作：`[Sn]`/Claims、冻结、After-freeze 变更程序 | 建设型工作项开工；amendment / abandon / 延迟处置 |
 | `write-research-outline` | 看板写作（按需物化）、实验预注册、双速登记 | 大纲物化；轻登记；实验前 |
-| `write-research-report` | 解释写作：阶段 / 总体 / 深潜三种报告；记录型写一次，交付型审到定稿 | 叶子批次终态；主题收尾；owner 索要正式报告 |
+| `write-research-report` | 解释写作：阶段 / 总体 / 深潜三种报告；记录型写一次，交付型是 owner 主权活文档（final 是签收里程碑、可裁决修订） | 叶子批次终态；主题收尾；owner 索要正式报告 |
 
 **记录治理**——"一源多投影"的落地：
 
@@ -182,7 +183,7 @@ flowchart LR
     end
 ```
 
-- **写作链**：动笔前 `record-discipline` 开票（放不放 / 放哪 / 多大 / 源在哪）→ 工件 skill 文体写作 → RD 验票 → 交棒；记录型交棒即终态，交付型交棒后进入 owner 审阅循环，`Status: final` 才定稿；大纲高频登记走轻量通道（登记即完成）。
+- **写作链**：动笔前 `record-discipline` 开票（放不放 / 放哪 / 多大 / 源在哪）→ 工件 skill 文体写作 → RD 验票 → 交棒；记录型交棒即终态，交付型交棒后进入 owner 审阅循环，`Status: final` 定稿（签收里程碑，定稿后仍可由 owner 裁决修订）；大纲高频登记走轻量通道（登记即完成）。
 - **派发链**：每次简报包含目标/Claims 逐字文本、skill 与模式、边界、证据契约、停止/升级条件、task report；通用结构归 `assets/AGENTS.md`，领域增量归对应 skill，完整 prompt 不默认落盘。
 - **性能链**：先基线与零改动检查，再按已有校准选轻量路径、按新基准/多假设选完整路径；测量卡采用版本化 Plan + 追加 Runs，优化停止与 Claim 验收分别记录。
 - **审查链**：`structured-code-review` 是唯一方法论——Layer 1 先过 `prose-quality` + `trim-cot-leakage`，Layer 2 按改动面做语义检查。承载按需：owner 直审文稿、主 agent 审 subagent 代码（写者≠审者）、或派发审。证据硬要求：**prose 不是证据**。

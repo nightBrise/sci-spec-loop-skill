@@ -69,11 +69,13 @@ judgments do not change with the presence of a human.
   or a newly produced leaf registers through the light path: the ticket
   collapses to an inline one-line judgment and registration completes
   immediately. A full pass would starve the loop's highest-frequency update.
-- **Frozen artifacts and finalized reports.** A frozen spec and a finalized
-  report are point-in-time snapshots. Their change route is their own channel —
-  amendment for a spec, a later report for a report — never an in-place refresh.
-  A deliverable report before `Status: final` is a live source and may be
-  revised in place. Refresh obligations attach to live projections only.
+- **Frozen artifacts and record reports.** A frozen spec and a record report
+  are point-in-time snapshots. Their change route is their own channel —
+  amendment for a spec, a later report for a record report — never an in-place
+  refresh. A deliverable report is a live source under the owner's revision
+  authority and may be revised in place at any time, including after
+  `Status: final` (a sign-off milestone, not a lock). Refresh obligations attach
+  to live projections only.
 - **Mechanical edits.** A formatting or typo change that creates or moves no
   content unit needs no ticket and no check.
 
@@ -324,14 +326,41 @@ These hold at every write and again at the closing batch. Check them as a list.
    over-budget unit carries a pointer to where the excess went.
 5. **Unique revision style.** Never keep the original text and append an inline
    correction in the body. Revise by the artifact's own channel: supersession
-   for a decision entry, amendment for a spec, in-place revision until
-   `Status: final` for a deliverable report, a later report for a record or
-   finalized report. Test: the artifact holds one current statement and no
-   in-body correction note. Mechanics: `skills/manage-decision-records`,
+   for a decision entry, amendment for a spec, in-place revision under owner
+   ruling for a deliverable report (living even after `Status: final`), a later
+   report for a record report. Test: the artifact holds one current statement
+   and no in-body correction note. Mechanics: `skills/manage-decision-records`,
    `skills/write-spec`, `skills/write-research-report`.
 
 An inline correction leaves both statements standing: the reader cannot tell
 which one binds, and the artifact carries the same text twice.
+
+### Context hygiene
+
+Four mechanisms keep the record corpus from polluting the agent's context; each
+cites its home rather than restating it.
+
+- **Prune projections.** A fact lives once at its home; every other appearance is
+  one line plus a pointer (the home test, rule 1, the four over-growth
+  boundaries). A leaf row or Progress row retelling a finding in full is a copy
+  where a projection belongs — send the substance home, keep one line.
+- **Mark currency.** Supersession is the only revision style for decisions
+  (`skills/manage-decision-records`); the board reflects current truth, and an
+  agent checks a decision's currency before acting on it. A stale decision read
+  as current is the contradiction the owner sees.
+- **Control loading.** Keep the always-loaded rules file within its size budget;
+  keep the board lean; structure records for targeted retrieval — the Progress
+  tree navigates, a decision entry is fetched on demand, not whole-file read.
+  Pollution is redundant projections plus whole-file loading plus unclear
+  currency, not the existence of sources.
+- **Keep sources.** Daily hygiene prunes projections and marks currency; it never
+  deletes a source or history. Outright deletion is a separate owner-ruled
+  channel (`skills/manage-decision-records`' deletion policy); dead-ends and
+  superseded records stay alive and annotated by default.
+
+Daily hygiene is light and continuous. The heavy periodic pass — a deep clean of
+architecture, code, and documentation at a major-version boundary, acting on
+audit candidates — is `skills/simplification-audit`'s version-boundary mode.
 
 ## Workflow
 
